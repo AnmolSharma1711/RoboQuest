@@ -89,7 +89,7 @@
     if (S.hearts >= MAX_HEARTS || !S.heartsAt) S.heartsAt = Date.now() + REGEN_MS;
     S.hearts = Math.max(0, S.hearts - 1);
   }
-  function addXp(n) { S.xp += n; S.daily.xp += n; }
+  function addXp(n) { rollDay(); S.xp += n; S.daily.xp += n; }
   function levelInfo() {
     const names = ['Sparkling Newbie', 'Wire Wrangler', 'Circuit Tinkerer', 'Signal Sleuth', 'Board Whisperer',
       'Sensor Sage', 'Robot Whisperer', 'IoT Architect', 'Grandmaster Maker'];
@@ -546,16 +546,21 @@
     body.scrollTop = 0;
     const btn = h('button', { class: 'btn btn-primary big', disabled: true }, 'CHECK');
     foot.replaceChildren(btn);
-    const r = RENDER[ex.t](ex, area, ready => { btn.disabled = !ready; });
+    let checking = false;
+    const r = RENDER[ex.t](ex, area, ready => { btn.disabled = checking || !ready; });
     if (r.label) btn.textContent = r.label;
     btn.addEventListener('click', async () => {
+      if (checking) return;
+      checking = true;
       btn.disabled = true;
       const ok = await r.check();
-      feedback(ok, r);
+      if (P && P.cur === item) feedback(ok, r);
     });
   }
 
   function feedback(ok, r) {
+    rollDay();
+    refreshHearts();
     const item = P.cur, ex = item.ex;
     if (ok) {
       sfx('ok'); buzz('light');
@@ -577,6 +582,7 @@
       h('div', { class: 'fb-title' }, ok ? pick(PRAISE) : pick(OOPS)),
       h('div', { class: 'fb-text' }, extra ? h('em', null, extra + ' ') : null, ex.why),
       h('button', { class: 'btn big ' + (ok ? 'btn-primary' : 'btn-danger'), onclick: () => {
+        refreshHearts();
         if (!P.practice && S.hearts <= 0) return heartsModal(true);
         showExercise();
       } }, 'CONTINUE')));
