@@ -1,0 +1,41 @@
+name: Build iOS (simulator, unsigned)
+
+# Experimental: proves the iOS project compiles. A signed .ipa for TestFlight
+# needs an Apple Developer account, certificates and a provisioning profile.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Add iOS platform
+        run: |
+          if [ ! -d ios ]; then npx cap add ios; fi
+
+      - name: Sync web assets into iOS
+        run: npx cap sync ios
+
+      - name: Build for simulator
+        run: |
+          cd ios/App
+          if [ -d App.xcworkspace ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              CODE_SIGNING_ALLOWED=NO build
+          fi

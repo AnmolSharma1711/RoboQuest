@@ -1,0 +1,9 @@
+{
+  "appId": "com.circuitquest.app",
+  "appName": "CircuitQuest",
+  "webDir": "www",
+  "backgroundColor": "#10c0a0",
+  "server": {
+    "androidScheme": "https"
+  }
+}

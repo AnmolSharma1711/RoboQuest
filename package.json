@@ -1,0 +1,26 @@
+{
+  "name": "circuitquest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CircuitQuest - a gamified, Duolingo-style app for learning IoT and Robotics (Capacitor)",
+  "scripts": {
+    "dev": "npx --yes serve www -l 8080",
+    "check": "node scripts/validate-content.js",
+    "sync": "cap sync",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}
