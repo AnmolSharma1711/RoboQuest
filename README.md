@@ -1,0 +1,45 @@
+# CircuitQuest ⚡🤖
+
+A Duolingo-style app for learning **IoT and Robotics**, built with plain HTML/CSS/JS and packaged with **Capacitor**. GitHub Actions builds the Android APK for you.
+
+## What's inside
+
+| Feature | How it works |
+|---|---|
+| **Personalised path** | Onboarding picks your track (IoT / Robotics / Both), experience level and daily XP goal. Robotics learners reach *Robot Brains* before *Connected Things*; "tinkerers" skip Electricity 101; "experienced" users unlock everything. |
+| **World map** | Levels sit on a winding road across five themed worlds (Circuit Valley, Chip Canyon, Sensor Sands, Cloud Kingdom, Robot Factory). Numbered level nodes, 3-star ratings, a robot marker on your current level and a treasure chest (+25 💎) at the end of each world. |
+| **7 exercise types** | Multiple choice, ordering, matching, fill-the-code, tune-the-dial (live LED and servo), **wire-the-circuit**, and a **robot maze** where you build a program and watch the robot run it. |
+| **Game loop** | XP, hearts (regenerate over time), gems, streaks, stars, achievements, confetti, sounds and haptics. |
+| **Adaptive practice** | Wrong answers are re-queued in the lesson and saved as *weak spots* you can practise later. |
+| **Task-based missions** | Daily quests plus three real-world build projects (blink an LED, smart plant monitor, line-follower bot) with parts lists and step checklists. |
+| **Invention lab** | A journal to design your own IoT or robot idea. |
+
+Progress is stored on-device (localStorage), so the app works fully offline.
+
+## Build the APK with GitHub Actions
+
+1. Create a GitHub repo and push this folder to `main`.
+2. Open the **Actions** tab. *Build Android APK* runs on every push (or press **Run workflow**).
+3. When it finishes, download the **CircuitQuest-debug-apk** artifact, unzip it, and install `app-debug.apk` on an Android phone (allow "install unknown apps").
+
+The workflow uses Node 24 and Java 21 (required by Capacitor 9), validates the lesson content, generates the native Android project with `npx cap add android`, syncs `www/` into it and runs Gradle. An experimental, unsigned iOS simulator build is in `.github/workflows/ios.yml` (manual trigger).
+
+## Run it locally
+
+```bash
+npm install
+npm run check   # validates every lesson, including that each maze is solvable
+npm run dev     # serves www/ at http://localhost:8080 (open in a phone-sized window)
+```
+
+Everything lives in `www/`: `js/data.js` (lessons), `js/app.js` (engine), `css/styles.css`.
+
+## Add or edit lessons
+
+Open `www/js/data.js`. Each lesson is a list of exercises; the schema is documented at the top of the file. Run `npm run check` before pushing. CI runs it too and fails the build on mistakes (bad answer index, unsolvable maze, etc.).
+
+## Next steps
+
+- **App icon and splash:** add `resources/icon.png` (1024×1024) and `resources/splash.png` (2732×2732), run `npx @capacitor/assets generate` and commit the native `android/` folder (delete the `/android/` line in `.gitignore`).
+- **Play Store release:** create a keystore, store it and its passwords as GitHub Secrets, and add a signed `bundleRelease` job.
+- **Ideas:** a free-build maze editor, more units (PID, ROS, LoRa), cloud sync, leaderboards.
