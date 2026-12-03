@@ -21,9 +21,10 @@ for (const name of ['ic_launcher', 'ic_launcher_round']) {
 // Replace the generated stock splash in every orientation and density.
 for (const dir of fs.readdirSync(res).filter(name => name.startsWith('drawable'))) {
   const stock = path.join(res, dir, 'splash.png');
-  if (fs.existsSync(stock)) {
+  if (fs.existsSync(stock) || fs.existsSync(path.join(res, dir, 'splash.xml'))) {
     fs.writeFileSync(path.join(res, dir, 'splash.xml'),
-      '<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="#091425"/><item android:width="80dp" android:height="80dp" android:gravity="center" android:drawable="@mipmap/ic_launcher"/></layer-list>');
-    fs.unlinkSync(stock);
+      '<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape><solid android:color="#091425"/></shape></item><item android:width="80dp" android:height="80dp" android:gravity="center" android:drawable="@mipmap/ic_launcher"/></layer-list>');
+    if (fs.existsSync(stock)) fs.unlinkSync(stock);
   }
 }
+
