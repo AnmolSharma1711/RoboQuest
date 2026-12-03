@@ -29,7 +29,11 @@ public class ArenaRadio extends Plugin {
         return manager == null ? null : manager.getAdapter();
     }
     @PluginMethod public void settings(PluginCall call) {
-        try { getActivity().startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); call.resolve(); }
+        try {
+            Intent intent = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+            getContext().startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        }
         catch (Exception e) { call.reject("Open Bluetooth in Android settings."); }
     }
     @PluginMethod public void devices(PluginCall call) {
