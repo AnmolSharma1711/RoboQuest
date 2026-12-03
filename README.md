@@ -48,6 +48,5 @@ Open `www/js/data.js`. Each lesson is a list of exercises; the schema is documen
 
 ## Next steps
 
-- **App icon and splash:** add `resources/icon.png` (1024×1024) and `resources/splash.png` (2732×2732), run `npx @capacitor/assets generate` and commit the native `android/` folder (delete the `/android/` line in `.gitignore`).
 - **Play Store release:** create a keystore, store it and its passwords as GitHub Secrets, and add a signed `bundleRelease` job.
 - **Ideas:** a free-build maze editor, more units (PID, ROS, LoRa), cloud sync, leaderboards.

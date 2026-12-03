@@ -490,7 +490,9 @@
         sheet.append(h('h2', null, 'Reset everything?'), h('p', null, 'This erases your progress, XP and projects on this device.'),
           h('button', { class: 'btn btn-danger', onclick: () => { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } S = defaults(); close(); render(); } }, 'Erase and restart'),
           h('button', { class: 'btn btn-ghost', onclick: close }, 'Cancel'));
-      }) }, 'Reset progress'));
+      }) }, 'Reset progress'),
+      h('div', { class: 'studio-credit' }, h('img', { src: 'assets/brand/daksh-dynamics.png', alt: '' }),
+        'Powered By Daksh Dynamics'));
   }
   const tile = (e, n, l) => h('div', { class: 'stat-tile' }, e, h('b', null, n), h('span', { class: 'sub' }, l));
   function segment(opts, cur, on) {
@@ -905,5 +907,9 @@
 
   render();
   setupBackButton();
+  const intro = $('#brand-intro');
+  const dismissIntro = () => intro.remove();
+  intro.addEventListener('click', dismissIntro);
+  setTimeout(dismissIntro, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 650 : 1900);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !P && !modalOpen() && S.profile) render(); });
 })();

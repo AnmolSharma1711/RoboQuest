@@ -343,6 +343,28 @@ body { font-family: Roboto, system-ui, sans-serif; }
 .zone-4 .transmitter { border-radius: 0 0 60% 60%; clip-path: none; width: 18%; height: 30%; bottom: 32%; transform: rotate(-20deg); }
 .zone-5 .station-base { left: var(--travel); width: 45px; bottom: 9%; height: 18px; background: #d09854; border-bottom: 6px dotted #152c49; transition: left .2s; }
 .fb.good .fb-title, .seg button.on { color: var(--pri); }
+#brand-intro {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100;
+  display: grid; place-content: center; justify-items: center; gap: 28px;
+  background: radial-gradient(ellipse at 50% 45%, #153859, #091425 55%, #050d18);
+  color: #ecf7ff; animation: studio-exit .32s 1.48s ease-in both;
+}
+.brand-orbit { position: relative; display: grid; place-items: center; width: 138px; height: 138px; }
+.brand-orbit::before {
+  content: ''; position: absolute; inset: -7px; border-radius: 50%;
+  border: 1px solid #73c8ff33; border-top-color: #96d5ff;
+  animation: studio-orbit 1.4s cubic-bezier(.2,.7,.2,1) both;
+}
+.brand-orbit img { width: 110px; animation: studio-rise .65s ease-out both; }
+.brand-credit { font-weight: 650; letter-spacing: .06em; animation: studio-rise .55s .15s both; }
+.studio-credit { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 24px 8px; color: var(--mute); font-size: 14px; }
+.studio-credit img { width: 38px; height: 34px; object-fit: contain; }
+@keyframes studio-orbit { from { transform: rotate(-160deg) scale(.86); opacity: 0; } }
+@keyframes studio-rise { from { transform: translateY(8px); opacity: 0; } }
+@keyframes studio-exit { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  #brand-intro, .brand-orbit::before, .brand-orbit img, .brand-credit { animation: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

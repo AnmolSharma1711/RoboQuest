@@ -4,6 +4,7 @@
   "private": true,
   "description": "CircuitQuest - a gamified, Duolingo-style app for learning IoT and Robotics (Capacitor)",
   "scripts": {
+    "capacitor:sync:after": "node scripts/android-brand.js",
     "dev": "npx --yes serve www -l 8080",
     "check": "node scripts/validate-content.js && node scripts/check-game.js",
     "sync": "cap sync",
