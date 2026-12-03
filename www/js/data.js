@@ -1,4 +1,4 @@
-/* CircuitQuest course content.
+/* RoboQuest course content.
  *
  * Exercise types (t):
  *   mcq    { q, opts[], a(index), why }

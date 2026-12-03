@@ -1,6 +1,6 @@
 {
   "appId": "com.circuitquest.app",
-  "appName": "CircuitQuest",
+  "appName": "RoboQuest",
   "webDir": "www",
   "backgroundColor": "#10c0a0",
   "server": {

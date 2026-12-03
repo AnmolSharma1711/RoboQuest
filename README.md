@@ -1,4 +1,4 @@
-# CircuitQuest ⚡🤖
+# RoboQuest ⚡🤖
 
 A Duolingo-style app for learning **IoT and Robotics**, built with plain HTML/CSS/JS and packaged with **Capacitor**. GitHub Actions builds the Android APK for you.
 
@@ -28,7 +28,7 @@ Each robot starts with 100 HP. The host resolves the first correct answer it rec
 
 1. Create a GitHub repo and push this folder to `main`.
 2. Open the **Actions** tab. *Build Android APK* runs on every push (or press **Run workflow**).
-3. When it finishes, download the **CircuitQuest-debug-apk** artifact, unzip it, and install `app-debug.apk` on an Android phone (allow "install unknown apps").
+3. When it finishes, download the **RoboQuest-debug-apk** artifact, unzip it, and install `app-debug.apk` on an Android phone (allow "install unknown apps").
 
 The workflow uses Node 24 and Java 21 (required by Capacitor 9), validates the lesson content, generates the native Android project with `npx cap add android`, syncs `www/` into it and runs Gradle. An experimental, unsigned iOS simulator build is in `.github/workflows/ios.yml` (manual trigger).
 

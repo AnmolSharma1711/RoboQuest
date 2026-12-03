@@ -1,4 +1,4 @@
-/* CircuitQuest - app engine. Plain JS, no build step required. */
+/* RoboQuest - app engine. Plain JS, no build step required. */
 (() => {
   'use strict';
 
@@ -230,7 +230,7 @@
           return b;
         }));
         return h('div', { class: 'ob' }, h('div', { class: 'mascot' }, '🤖'),
-          h('h1', null, 'Welcome to CircuitQuest'),
+          h('h1', null, 'Welcome to RoboQuest'),
           h('p', { class: 'sub' }, 'Learn IoT and Robotics by playing. Wire circuits, write code and drive robots in bite-size lessons.'),
           input, seg, dots(), next("Let's go", () => { step = 1; draw(); }));
       },

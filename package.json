@@ -1,8 +1,8 @@
 {
-  "name": "circuitquest",
+  "name": "roboquest",
   "version": "1.0.0",
   "private": true,
-  "description": "CircuitQuest - a gamified, Duolingo-style app for learning IoT and Robotics (Capacitor)",
+  "description": "RoboQuest - a gamified, Duolingo-style app for learning IoT and Robotics (Capacitor)",
   "scripts": {
     "capacitor:sync:after": "node scripts/android-brand.js",
     "dev": "npx --yes serve www -l 8080",

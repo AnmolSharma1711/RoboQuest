@@ -85,7 +85,7 @@ public class ArenaRadio extends Plugin {
                 if (token != generation) return;
                 BluetoothAdapter bt = adapter();
                 if (bt == null || !bt.isEnabled()) throw new IOException("Enable Bluetooth.");
-                if (address == null) server = bt.listenUsingRfcommWithServiceRecord("CircuitQuest", SERVICE);
+                if (address == null) server = bt.listenUsingRfcommWithServiceRecord("RoboQuest", SERVICE);
                 else socket = bt.getRemoteDevice(address).createRfcommSocketToServiceRecord(SERVICE);
                 listener = server; link = socket;
             }
