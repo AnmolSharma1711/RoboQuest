@@ -16,6 +16,14 @@ A Duolingo-style app for learning **IoT and Robotics**, built with plain HTML/CS
 
 Progress is stored on-device (localStorage), so the app works fully offline.
 
+Each lesson begins with an interactive field mission. Adjust the instruments, watch the simulated reading, and meet the mission objective to continue.
+
+## Local robot battles on Android
+
+Install the same APK on two phones and pair them in Android Bluetooth settings. Open **Battle** on both, select a robot on each, then choose **Host battle** on one phone and **Join battle** on the other. Grant Nearby devices access when prompted and select the hosting phone. Keep both apps open.
+
+Each robot starts with 100 HP. The host resolves the first correct answer it receives. Each player gets one attempt per question and each round lasts up to 30 seconds. Hits start at 12 damage, gain 6 per consecutive correct answer and cap at 40. A wrong answer resets that player's streak. Leaving ends the connection.
+
 ## Build the APK with GitHub Actions
 
 1. Create a GitHub repo and push this folder to `main`.

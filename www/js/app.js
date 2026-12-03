@@ -135,7 +135,7 @@
     try {
       const C = window.Capacitor;
       if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
-      return plugins[name] || (plugins[name] = C.registerPlugin(name));
+      return C.Plugins?.[name] || plugins[name] || (plugins[name] = C.registerPlugin(name));
     } catch (e) { return null; }
   }
   function buzz(kind) {
@@ -178,17 +178,21 @@
 
   /* ================= router ================= */
   let tab = 'learn';
+  const arena = createArena(h, plugin, shuffle, sfx);
   function render() {
     rollDay(); refreshHearts();
     if (!S.profile) { $('#tabs').hidden = true; return renderOnboarding(); }
     renderTabs();
-    ({ learn: renderLearn, missions: renderMissions, profile: renderProfile })[tab]();
+    ({ learn: renderLearn, missions: renderMissions, arena: arena.show, profile: renderProfile })[tab]();
   }
   function renderTabs() {
     const t = $('#tabs');
     t.hidden = false;
-    t.replaceChildren(...[['learn', '🗺️', 'Learn'], ['missions', '🛠️', 'Missions'], ['profile', '👤', 'Profile']].map(([id, e, l]) =>
-      h('button', { class: tab === id ? 'on' : '', onclick: () => { tab = id; render(); $('#view').scrollTop = 0; } }, h('span', null, e), l)));
+    t.replaceChildren(...[['learn', '◈', 'Map'], ['missions', '⌁', 'Missions'], ['arena', '⚡', 'Battle'], ['profile', '◎', 'Profile']].map(([id, e, l]) =>
+      h('button', { class: tab === id ? 'on' : '', onclick: () => {
+        if (tab === 'arena' && id !== tab) arena.leave();
+        tab = id; render(); $('#view').scrollTop = 0;
+      } }, h('span', null, e), l)));
   }
   function topbar() {
     return h('header', { class: 'topbar' },
@@ -271,6 +275,9 @@
     const v = $('#view');
     v.replaceChildren(topbar());
     const pct = Math.min(100, Math.round(S.daily.xp / S.profile.goal * 100));
+    const mission = FIELD[currentLesson()?.id];
+    if (mission) v.append(h('button', { class: 'mission-launch', onclick: () => startLesson(currentLesson()) },
+      h('small', null, 'NEXT FIELD MISSION'), h('strong', null, mission.name), h('span', null, 'Launch mission →')));
     v.append(h('div', { class: 'mascot-card' }, h('div', { class: 'mascot' }, '🤖'),
       h('div', { class: 'bubble' }, greeting(),
         h('div', { class: 'goal' }, h('i', { style: { width: pct + '%' } })),
@@ -511,7 +518,9 @@
         h('div', { class: 'bar' }, h('i', { id: 'pbar' })),
         h('div', { class: 'p-hearts', id: 'phearts' }, practice ? '∞' : `❤️ ${S.hearts}`)),
       h('div', { class: 'p-body', id: 'pbody' }), h('div', { class: 'p-foot', id: 'pfoot' }));
-    showExercise();
+    if (!practice && FIELD[lesson.id]) {
+      $('#pbody').append(fieldStation(h, FIELD[lesson.id], showExercise, lesson.id));
+    } else showExercise();
   }
   function startPractice() {
     const lookup = {};
@@ -889,7 +898,7 @@
       const ov = $('#overlay');
       if (ov.lastChild) { ov.lastChild.remove(); return; }
       if (P) { quitLesson(); return; }
-      if (tab !== 'learn') { tab = 'learn'; render(); return; }
+      if (tab !== 'learn') { if (tab === 'arena') arena.leave(); tab = 'learn'; render(); return; }
       App.exitApp();
     });
   }
