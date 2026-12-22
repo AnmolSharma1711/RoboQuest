@@ -1,6 +1,6 @@
 // Each challenge owns its board. Navigating away detaches it and cancels delayed wins.
 const CHALLENGES = {
-  relay({ h, game, report, win, button }) {
+  relay({ h, game, report, win, button, paint, assist }) {
     // Directions clockwise from north. A tile conducts only through matching ports.
     const ports = [[1],[1,3],[2,3],[1,2],[1,3],[0,3],[0,1],[1,3],[3]];
     const angles = [0,1,3,1,1,2,2,0,0];
@@ -26,21 +26,38 @@ const CHALLENGES = {
       });
       report(powered.has(8) ? 'Receiver online. Send the signal.' : 'Tap a tile to rotate it. Follow the lit path from TX to RX.');
       send.disabled = !powered.has(8);
+      paint([powered.has(8) ? 2 : powered.size > 1 ? 1 : 0], powered.size + ' relays connected');
+      assist(() => {
+        const last = [...powered].pop();
+        const next = [1,2,5,4,3,6,7,8].find(i => !powered.has(i));
+        return next == null ? 'I can hear Leela! Transmit now.' :
+          'My signal stops at row ' + (Math.floor(last/3)+1) + ', column ' + (last%3+1) + '. Check both ports toward row ' + (Math.floor(next/3)+1) + ', column ' + (next%3+1) + '.';
+      });
     }
     const send = button('Transmit', win);
     board.append(...cells); game.append(board, send); draw();
   },
 
-  broker({ h, game, report, win, controls, button }) {
+  broker({ h, game, report, win, controls, button, paint, assist }) {
     const subscriptions = ['pier/+/wave', 'pier/east/+', 'pier/west/wind'];
     const packets = ['pier/east/wave','pier/west/wind','pier/west/wave','pier/east/wind'];
     let index = 0;
     const receivers = subscriptions.map(topic => controls(topic, e => {
       const b = e.currentTarget;
       b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      signal();
     }));
+    function signal() {
+      const mask = receivers.reduce((m,b,i) => b.getAttribute('aria-pressed') === 'true' ? m | (1<<i) : m,0);
+      paint([mask],packets[index]);
+    }
+    assist(() => {
+      const [,pier,reading] = packets[index].split('/');
+      return 'I hear ' + reading + ' from the ' + pier + ' pier. Check the wave desk, then the east desk, then west wind. A + can take either word in its slot.';
+    });
     function draw() {
       receivers.forEach(b => b.setAttribute('aria-pressed','false'));
+      signal();
       game.replaceChildren(h('small', null, 'PACKET ' + (index+1) + ' / 4'),
         h('div', { class: 'telemetry' }, packets[index]), ...receivers, button('Deliver packet', deliver));
       report('Activate every matching subscription. Each + accepts exactly one part of a topic.');
@@ -57,10 +74,12 @@ const CHALLENGES = {
     draw();
   },
 
-  buffer({ h, game, win, report, controls }) {
+  buffer({ h, game, win, report, controls, paint, assist }) {
     const online = [false,false,true,false,true,true,false,true];
     let tick = 0, sent = 0;
     const queue = [];
+    assist(() => online[tick] ? 'I have a link. Send up to two samples now to leave space for the next turn.' :
+      'The link is down. My glove has ' + (3-queue.length) + ' empty slots. Keep the oldest reading until we reconnect.');
     function step(upload) {
       if (upload && !online[tick]) return report('Link down. A failed send leaves the sample waiting. Store it locally.');
       if (upload) sent += queue.splice(0,2).length;
@@ -76,6 +95,7 @@ const CHALLENGES = {
     }
     function draw() {
       queue.push(tick + 1);
+      paint([queue.length,Number(online[tick])], sent + ' sent  /  ' + queue.length + ' waiting');
       game.replaceChildren(h('small', null, sent + ' / 8 DELIVERED'),
         h('div', { class: 'radio-strip' }, online.map((up,i) => h('i', { class: i === tick ? 'now' : '' }, up ? '↑' : '×'))),
         h('strong', null, online[tick] ? 'Radio online ↑' : 'Radio offline ×'),
@@ -86,11 +106,24 @@ const CHALLENGES = {
     draw();
   },
 
-  rover({ h, game, win, report, controls, button }) {
+  rover({ h, game, win, report, controls, button, paint, assist }) {
     const map = ['S..##','##..#','...##','.##..','....G'];
     let x = 0, y = 0, d = 0, running = false;
     const program = [], board = h('div', { class: 'rover-grid' }), strip = h('div', { class: 'commands' });
+    assist(() => {
+      let col = 0, row = 0, heading = 0;
+      for (const [i,cmd] of program.entries()) {
+        if (cmd === '↑') {
+          col += [1,0,-1,0][heading]; row += [0,1,0,-1][heading];
+          if (!map[row]?.[col] || map[row][col] === '#') return 'My test run hit rubble or the edge at step ' + (i+1) + '. Turn before that drive command.';
+        } else heading = (heading + (cmd === '↷' ? 1 : 3)) % 4;
+        if (map[row][col] === 'G') return 'My test run reaches the crane. Run it on Pip.';
+      }
+      paint([col,row,heading],'Preview  /  ' + ['East','South','West','North'][heading]);
+      return 'Pip would finish at (' + col + ', ' + row + '). I’ve marked its heading on my console.';
+    });
     function draw(active = -1) {
+      paint([x,y,d], 'Pip  /  ' + ['East','South','West','North'][d]);
       board.replaceChildren(...map.join('').split('').map((cell,i) =>
         h('span', { class: i === y*5+x ? 'bot' : cell === '#' ? 'rubble' : '' },
           i === y*5+x ? '►▼◄▲'[d] : cell === 'G' ? '⚑' : cell === '#' ? '▥' : '·')));
@@ -125,7 +158,7 @@ const CHALLENGES = {
     draw(); report('Drive moves one square in the facing direction. Reach the flag in 24 commands.');
   },
 
-  crane({ h, game, win, report, button }) {
+  crane({ h, game, win, report, button, paint, assist }) {
     const plot = h('div', { class: 'crane-plot' });
     const arm = h('div', { class: 'arm' }), forearm = h('div', { class: 'arm' });
     const joints = [0,0];
@@ -135,6 +168,11 @@ const CHALLENGES = {
         85 - 22*Math.cos(a*rad) - 22*Math.cos((a+b)*rad)];
     }
     const [gx,gy] = end(-15,90);
+    assist(() => {
+      const [x,y] = end(...joints);
+      return 'The ring is ' + Math.abs(x-gx).toFixed(1) + ' units ' + (x > gx ? 'left' : 'right') + ' and ' +
+        Math.abs(y-gy).toFixed(1) + ' units ' + (y > gy ? 'up' : 'down') + ' from my magnet. Bend the elbow to shorten the reach.';
+    });
     arm.append(forearm);
     plot.append(h('span', { class: 'target', style: { left: gx+'%', top: gy+'%' } }, '⊕'), arm);
     const latch = button('Engage magnet', win);
@@ -147,6 +185,7 @@ const CHALLENGES = {
         forearm.style.transform = 'rotate(' + joints[1] + 'deg)';
         const [x,y] = end(...joints);
         const gap = Math.hypot(gx-x,gy-y);
+        paint(joints.slice(), 'Outer angle  ' + (joints[0]+joints[1]) + '°');
         latch.disabled = gap > 2;
         report(latch.disabled ? 'Move the white tip to ⊕. Gap ' + gap.toFixed(1) + ' units.' : 'Magnet aligned. Lift the beam!');
       }
@@ -156,7 +195,7 @@ const CHALLENGES = {
     game.append(plot,...knobs,latch);
   },
 
-  control({ h, game, win, report, button }) {
+  control({ h, game, win, report, button, paint, assist }) {
     const plot = h('div', { class: 'response' });
     const gain = h('input', { type: 'range', min: 1, max: 19, step: 1, value: 16 });
     const label = h('b'), brake = button('Anchor rover', win);
@@ -171,6 +210,8 @@ const CHALLENGES = {
         plot.append(h('i', { style: { height: position/2 + '%' } }, Math.round(position)));
       }
       brake.disabled = overshoot || position < 99;
+      paint([100*k],'Step 1  /  ' + Math.round(100*k) + ' cm');
+      assist(() => 'After step one, my error is ' + Math.round(100-100*k) + ' cm. ' + (overshoot ? 'Negative means we crossed the line. Reduce gain.' : 'The sixth step ends at ' + position.toFixed(2) + ' cm.'));
       report(overshoot ? 'Overshoot! Lower the gain. Each step adds gain × remaining distance.' :
         position < 99 ? 'Too slow. Increase the gain to reach 99 cm.' : 'Stable approach. Secure the cable.');
     }
@@ -179,7 +220,7 @@ const CHALLENGES = {
       h('label', { class: 'instrument' }, label,gain),brake);
   },
 
-  network({ h, game, win, report, button }) {
+  network({ h, game, win, report, button, paint, assist }) {
     const data = [[0,0],[1,0],[0,1],[1,1]];
     const trace = h('div', { class: 'traces' });
     const threshold = h('input', { type: 'range', min: 0, max: 3, step: 1, value: 1 });
@@ -199,6 +240,9 @@ const CHALLENGES = {
           [a+' / '+b,h1.join(', '),score,alert ? 'YES' : 'NO'].map(n => h('b',null,n))));
       });
       launch.disabled = correct !== data.length;
+      paint([0,1,Number(limit<=1)],'Debris  /  ' + (limit<=1 ? 'False alert' : 'Quiet'));
+      assist(() => limit <= 1 ? 'Moving debris scores one. My detector needs a threshold above one to ignore it.' :
+        limit > 2 ? 'The ferry only scores two. A threshold of three loses it.' : 'Both inputs light up for the ferry. Check that only the last row triggers.');
       report(correct + ' of 4 correct. ' + (correct === 4 ? 'Only heat plus motion triggers the alarm.' : 'Red rows are errors. Keep only the last alert on.'));
     }
     threshold.addEventListener('input',infer); infer();
@@ -206,7 +250,7 @@ const CHALLENGES = {
       h('label', { class: 'instrument' },label,threshold),launch);
   },
 
-  tokens({ h, game, win, report, controls, button }) {
+  tokens({ h, game, win, report, controls, button, paint, assist }) {
     const evidence = [
       ['07:40 · Old schedule — North',3,4], ['08:16 · Pilot — divert to East',4,-5],
       ['08:17 · East beacon sees ferry',3,-3], ['07:58 · North advert',2,2]
@@ -229,6 +273,9 @@ const CHALLENGES = {
       const [cost,score] = stats();
       const north = Math.round(100/(1+Math.exp(-score/2)));
       display.textContent = 'North ' + north + '%   /   East ' + (100-north) + '%';
+      paint([north],display.textContent);
+      assist(() => cost > 7 ? 'I’m over budget by ' + (cost-7) + ' units. Remove the oldest report.' :
+        'I have ' + (7-cost) + ' units left. Match the pilot’s diversion with the beacon at the same pier.');
       report(cost + '/7 context units. This toy predictor uses fixed evidence weights. Include two current reports.');
     }
     game.append(h('b', null, '“The ferry will land at …”'),display,...evidence.map(([text,cost],i) =>
@@ -239,14 +286,22 @@ const CHALLENGES = {
     update();
   },
 
-  denoise({ h, game, win, report, controls, button }) {
+  denoise({ h, game, win, report, controls, button, paint, assist }) {
     // A small guided pixel model. Each pass replaces a different subset of noisy pixels.
     const east = ['0001000','0000100','0000010','1111111','0000010','0000100','0001000'].join('');
     const north = ['0001000','0011100','0101010','1001001','0001000','0001000','0001000'].join('');
     const pixels = Array.from({length:49}, () => Math.random() > .5 ? '1' : '0');
     const canvas = h('div', { class: 'pixels' });
     let pass = 0, guide = null;
+    function compare() {
+      const errors = pixels.filter((bit,i) => bit !== east[i]).length;
+      paint(pixels.map(Number), errors + ' pixels differ');
+      return errors ? 'I compared our reconstruction with the east guide. The first difference is in row ' +
+        (Math.floor(pixels.findIndex((bit,i) => bit !== east[i])/7)+1) + '.' : 'The projection matches my east guide.';
+    }
+    assist(compare);
     function draw() {
+      paint(pixels.map(Number),'Refinement  ' + pass + ' / 3');
       canvas.replaceChildren(...pixels.map(bit => h('i', { class: bit === '1' ? 'lit' : '' })));
       report('Pass ' + pass + '/3. The live report says East. Choose a guide and refine the image three times.');
     }
@@ -265,12 +320,14 @@ const CHALLENGES = {
           // A plausible reconstruction can contain false details. Audit it against the reference.
           const extras = [8, 12, 36, 40].sort(() => Math.random() - .5).slice(0,2);
           for (const i of extras) pixels[i] = '1';
+          compare();
           const edits = pixels.map((bit,i) => {
             const cell = h('button', { class: bit === '1' ? 'lit' : '', 'aria-pressed': String(bit === '1'),
               'aria-label': 'Pixel ' + (Math.floor(i/7)+1) + ', ' + (i%7+1), onclick: () => {
                 pixels[i] = pixels[i] === '1' ? '0' : '1';
                 cell.classList.toggle('lit',pixels[i] === '1');
                 cell.setAttribute('aria-pressed',String(pixels[i] === '1'));
+                compare();
               } });
             return cell;
           });

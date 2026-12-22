@@ -1,4 +1,6 @@
 node_modules/
+/www/js/rescue.js
+/www/js/rescue.js.LEGAL.txt
 .DS_Store
 *.log
 

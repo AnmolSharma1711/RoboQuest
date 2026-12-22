@@ -5,8 +5,10 @@
   "description": "RoboQuest - a gamified, Duolingo-style app for learning IoT and Robotics (Capacitor)",
   "scripts": {
     "capacitor:sync:after": "node scripts/android-brand.js",
-    "dev": "npx --yes serve www -l 8080",
-    "check": "node scripts/validate-content.js && node scripts/check-game.js",
+    "build": "tsc --noEmit && esbuild game/scene.ts --bundle --minify --target=es2020 --global-name=Rescue --outfile=www/js/rescue.js",
+    "prepare": "npm run build",
+    "dev": "npm run build && npx --yes serve www -l 8080",
+    "check": "npm run build && node scripts/validate-content.js && node scripts/check-game.js",
     "sync": "cap sync",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
@@ -23,6 +25,9 @@
     "circuitquest-radio": "file:native/radio"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.0.0"
+    "@capacitor/cli": "^9.0.0",
+    "esbuild": "^0.25.12",
+    "phaser": "^3.90.0",
+    "typescript": "^5.9.3"
   }
 }

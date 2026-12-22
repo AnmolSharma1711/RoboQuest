@@ -52,7 +52,7 @@
   const freshDaily = () => ({ date: todayKey(), xp: 0, lessons: 0, correct: 0, claimed: {} });
   const defaults = () => ({
     profile: null, xp: 0, gems: 20, hearts: MAX_HEARTS, heartsAt: 0, streak: 0, lastDay: null,
-    done: {}, mistakes: {}, daily: freshDaily(), ach: {}, proj: {}, journal: [], sound: true, chests: {}, story: {}
+    done: {}, mistakes: {}, daily: freshDaily(), ach: {}, proj: {}, journal: [], sound: true, chests: {}, story: {}, studied: {}
   });
   function load() {
     try {
@@ -189,7 +189,7 @@
     sfx('win');
     buzz('light');
     confetti();
-  });
+  }, save);
   function render() {
     rollDay(); refreshHearts();
     if (!S.profile) { $('#tabs').hidden = true; return renderOnboarding(); }

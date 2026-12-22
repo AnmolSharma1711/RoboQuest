@@ -25,10 +25,31 @@ async function playThrough() {
   };
   const action = i => tap('.operate',i);
   const run = () => tap('.comic-button');
-  const stage = i => { tap('.hero-card',i); tap('.episode'); };
+  const study = () => {
+    run();
+    let count = 0;
+    while (find('.experiment')) {
+      tap('.experiment');
+      tap('.experiment',1);
+      check(find('.experiment-result p'), 'Missing explanation');
+      run();
+      check(++count <= 3, 'Stuck in lesson');
+    }
+    check(count >= 2, 'Missing guided experiments');
+    check(find('.sandbox'), 'Missing free practice');
+    const dial = find('.sandbox input');
+    if (dial) { dial.value = dial.max; dial.dispatchEvent(new Event('input')); }
+    if (find('.sandbox button')) tap('.sandbox button');
+    run();
+    tap('.theatre button');
+    check(find('.review') && find('.game'), 'Missing study notes or controls');
+  };
+  const stage = i => { tap('.hero-card',i); tap('.episode'); study(); };
+  const nextMission = () => { run(); study(); };
   const storage = () => JSON.parse(localStorage.getItem('circuitquest_v1'));
   if (location.hash === '#reload') {
     check(find('.epilogue') && storage().xp === 315, 'Missing progress after reload');
+    check(Object.values(storage().studied).reduce((total,n) => total+n,0) === 19, 'Missing learning checkpoints');
     tap('#tabs button',1);
     check(find('.mission-launch'), 'Map unavailable');
     tap('#tabs button',3);
@@ -39,27 +60,35 @@ async function playThrough() {
   tap('.opening .btn-primary');
   check(many('.hero-card').length === 3, 'Missing heroes');
   stage(0);
+  await new Promise(resolve => setTimeout(resolve,700));
+  check(find('.theatre canvas[data-ready]'), 'Phaser scene failed to load');
   for (const i of [1,2,3,3,3,4,5,5,6,6]) tap('.junction',i);
-  run(); run();
+  run(); nextMission();
   for (const destinations of [[0,1],[2],[0],[1]]) { destinations.forEach(action); run(); }
-  run();
+  nextMission();
   [0,0,1,0,1,1,0,1].forEach(action);
   run();
   stage(1);
   [1,1,2,1,1,2,1,1,0,1,1,0,1,1,1,1].forEach(action);
   run();
   await new Promise(resolve => setTimeout(resolve,4200));
-  run();
-  adjust(0,-15); adjust(1,90); run(); run();
+  nextMission();
+  adjust(0,-15); adjust(1,90); run(); nextMission();
   adjust(0,8); run(); run();
   stage(2);
-  adjust(0,2); run(); run();
-  action(1); action(2); run(); run();
+  adjust(0,2); run(); nextMission();
+  action(1); action(2); run(); nextMission();
   action(1); run(); run(); run();
   const stray = [8,12,36,40].filter(i => many('.pixels button')[i].classList.contains('lit'));
   check(stray.length === 2, 'Expected two generated artifacts');
   for (const i of stray) tap('.pixels button', i);
   run(); run();
+  await new Promise(resolve => setTimeout(resolve,700));
+  check(find('.theatre canvas[data-ready]'), 'Missing team rescue scene');
+  action(3); action(2); action(4); action(1);
+  action(4);
+  check(find('[role="status"]').textContent.includes('brake'), 'Missing winch safety stop');
+  action(3); action(4); action(4); run();
   check(find('.epilogue') && storage().xp === 315, 'Missing campaign ending');
   stage(2); adjust(0,2); run();
   check(storage().xp === 315,'Duplicate XP');
@@ -76,4 +105,4 @@ const result = spawnSync(chrome, ['--headless','--disable-gpu','--no-first-run',
   { encoding:'utf8',timeout:45000,windowsHide:true });
 const title = result.stdout?.match(/<title>([\s\S]*?)<\/title>/)?.[1];
 if (title !== 'STORY_PASS') throw new Error(title || result.error || result.stderr);
-console.log('Campaign complete in Chrome. Nine challenges, replay XP, reload, map and arena passed.');
+console.log('Chrome passed 19 lessons, 9 workshops, 9 missions, the team rescue, replay XP, reload, map and arena.');

@@ -6,7 +6,9 @@ RoboQuest is an offline comic adventure about IoT, robotics and AI. In **The Bla
 - **Rivet** programs a rover, positions a two-joint crane and tunes a feedback controller.
 - **Prism** traces a neural network, builds context for a toy next-token predictor and reconstructs a signal using a simplified denoising game. These simulations run locally using hand-built examples.
 
-Start with any hero in Story. Complete all nine missions to see the ending. Each first clear earns 35 XP. The Map tab contains the guided training course.
+Start with any hero in Story. Follow the radio calls through 19 guided scenes and nine open workshops. Each mission lets you tap the hero for live assistance or open Field notes to revisit the concepts. Complete all nine missions to unlock **One last crossing**, where you switch heroes to rescue the ferry. Each first mission clear earns 35 XP. The Map tab contains the original training course.
+
+The story uses Phaser 3 with TypeScript for the character and instrument scenes. The learning panels and controls use the existing HTML and JavaScript interface. Capacitor packages the game and the Bluetooth plugin for Android. The local build bundles Phaser and the artwork for offline use.
 
 ## What's inside
 
@@ -48,7 +50,7 @@ npm run check   # validates every lesson, including that each maze is solvable
 npm run dev     # serves www/ at http://localhost:8080 (open in a phone-sized window)
 ```
 
-Everything lives in `www/`: `js/data.js` (lessons), `js/app.js` (engine), `css/styles.css`.
+Run `npm run build` after editing `game/scene.ts` to rebuild the local Phaser bundle. The story scripts in `www/js/` include `episodes.js` for dialogue and experiments, `workshop.js` for practice, and `challenges.js` for missions. Run `node scripts/check-story.js` with Chrome installed to play through the campaign.
 
 ## Add or edit lessons
 
