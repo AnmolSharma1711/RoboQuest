@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const context = vm.createContext({});
-for (const file of ['data', 'field', 'arena', 'app']) {
+for (const file of ['data', 'field', 'arena', 'challenges', 'story', 'app']) {
   const script = new vm.Script(fs.readFileSync('www/js/' + file + '.js', 'utf8'));
   if (file !== 'app') script.runInContext(context);
 }

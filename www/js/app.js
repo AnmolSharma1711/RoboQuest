@@ -52,7 +52,7 @@
   const freshDaily = () => ({ date: todayKey(), xp: 0, lessons: 0, correct: 0, claimed: {} });
   const defaults = () => ({
     profile: null, xp: 0, gems: 20, hearts: MAX_HEARTS, heartsAt: 0, streak: 0, lastDay: null,
-    done: {}, mistakes: {}, daily: freshDaily(), ach: {}, proj: {}, journal: [], sound: true, chests: {}
+    done: {}, mistakes: {}, daily: freshDaily(), ach: {}, proj: {}, journal: [], sound: true, chests: {}, story: {}
   });
   function load() {
     try {
@@ -177,20 +177,32 @@
   }
 
   /* ================= router ================= */
-  let tab = 'learn';
+  let tab = 'story';
   const arena = createArena(h, plugin, shuffle, sfx);
+  const campaign = createCampaign(h, () => S, id => {
+    if (S.story[id]) return;
+    S.story[id] = true;
+    addXp(35);
+    touchStreak();
+    checkAch();
+    save();
+    sfx('win');
+    buzz('light');
+    confetti();
+  });
   function render() {
     rollDay(); refreshHearts();
     if (!S.profile) { $('#tabs').hidden = true; return renderOnboarding(); }
     renderTabs();
-    ({ learn: renderLearn, missions: renderMissions, arena: arena.show, profile: renderProfile })[tab]();
+    ({ story: campaign.show, learn: renderLearn, missions: renderMissions, arena: arena.show, profile: renderProfile })[tab]();
   }
   function renderTabs() {
     const t = $('#tabs');
     t.hidden = false;
-    t.replaceChildren(...[['learn', '◈', 'Map'], ['missions', '⌁', 'Missions'], ['arena', '⚡', 'Battle'], ['profile', '◎', 'Profile']].map(([id, e, l]) =>
+    t.replaceChildren(...[['story', '✦', 'Story'], ['learn', '◈', 'Map'], ['missions', '⌁', 'Missions'], ['arena', '⚡', 'Battle'], ['profile', '◎', 'Profile']].map(([id, e, l]) =>
       h('button', { class: tab === id ? 'on' : '', onclick: () => {
         if (tab === 'arena' && id !== tab) arena.leave();
+        if (tab === 'story') campaign.home();
         tab = id; render(); $('#view').scrollTop = 0;
       } }, h('span', null, e), l)));
   }
@@ -229,10 +241,10 @@
           } }, a);
           return b;
         }));
-        return h('div', { class: 'ob' }, h('div', { class: 'mascot' }, '🤖'),
-          h('h1', null, 'Welcome to RoboQuest'),
-          h('p', { class: 'sub' }, 'Learn IoT and Robotics by playing. Wire circuits, write code and drive robots in bite-size lessons.'),
-          input, seg, dots(), next("Let's go", () => { step = 1; draw(); }));
+        return h('div', { class: 'ob opening' }, storyCover(h),
+          h('p', null, 'A storm has cut the city in two. Join the rescue team and bring the harbour back online.'),
+          input, seg, next('Enter the story', finish),
+          h('button', { class: 'customize', onclick: () => { step = 1; draw(); } }, 'Customize my training path'));
       },
       () => h('div', { class: 'ob' }, h('h1', null, 'What do you want to build?'),
         group([
@@ -257,7 +269,7 @@
       S = defaults();
       S.profile = { name: ob.name || 'Maker', avatar: ob.avatar, track: ob.track, level: ob.level, goal: ob.goal };
       if (ob.level === 'some') unitMap.u1.lessons.forEach(l => { S.done[l.id] = { stars: 1 }; });
-      save(); tab = 'learn'; render();
+      save(); tab = 'story'; render(); view.scrollTop = 0;
     }
     function draw() { view.replaceChildren(steps[step]()); view.scrollTop = 0; }
     draw();
@@ -474,6 +486,7 @@
         h('div', { class: 'sub' }, `Level ${lv.n} · ${lv.name}`),
         h('div', { class: 'prog', style: { margin: '10px 20px 0' } }, h('i', { style: { width: (lv.into / 150 * 100) + '%' } }))),
       h('div', { class: 'grid2' },
+          tile('✦', Object.keys(S.story).length + '/9', 'Story missions'), tile('⚡', Object.keys(S.story).length * 35, 'Story XP'),
         tile('⚡', S.xp, 'Total XP'), tile('🔥', liveStreak(), 'Day streak'),
         tile('📘', Object.keys(S.done).length, 'Lessons done'), tile('🏆', Object.keys(S.ach).length, 'Achievements')),
       h('h2', { class: 'h-title' }, 'Achievements'),
@@ -900,7 +913,8 @@
       const ov = $('#overlay');
       if (ov.lastChild) { ov.lastChild.remove(); return; }
       if (P) { quitLesson(); return; }
-      if (tab !== 'learn') { if (tab === 'arena') arena.leave(); tab = 'learn'; render(); return; }
+      if (tab === 'story' && S.profile && campaign.back()) return;
+      if (tab !== 'story') { if (tab === 'arena') arena.leave(); tab = 'story'; render(); return; }
       App.exitApp();
     });
   }
@@ -911,5 +925,7 @@
   const dismissIntro = () => intro.remove();
   intro.addEventListener('click', dismissIntro);
   setTimeout(dismissIntro, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 650 : 1900);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !P && !modalOpen() && S.profile) render(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !P && !modalOpen() && S.profile && tab !== 'story' && tab !== 'arena') render();
+  });
 })();

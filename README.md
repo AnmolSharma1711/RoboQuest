@@ -1,6 +1,12 @@
 # RoboQuest ⚡🤖
 
-A Duolingo-style app for learning **IoT and Robotics**, built with plain HTML/CSS/JS and packaged with **Capacitor**. GitHub Actions builds the Android APK for you.
+RoboQuest is an offline comic adventure about IoT, robotics and AI. In **The Blackout**, three heroes race to reach a stranded ferry.
+
+- **Pulse** repairs a signal path, routes MQTT messages and buffers samples through outages.
+- **Rivet** programs a rover, positions a two-joint crane and tunes a feedback controller.
+- **Prism** traces a neural network, builds context for a toy next-token predictor and reconstructs a signal using a simplified denoising game. These simulations run locally using hand-built examples.
+
+Start with any hero in Story. Complete all nine missions to see the ending. Each first clear earns 35 XP. The Map tab contains the guided training course.
 
 ## What's inside
 
@@ -24,13 +30,15 @@ Install the same APK on two phones and pair them in Android Bluetooth settings. 
 
 Each robot starts with 100 HP. The host resolves the first correct answer it receives. Each player gets one attempt per question and each round lasts up to 30 seconds. Hits start at 12 damage, gain 6 per consecutive correct answer and cap at 40. A wrong answer resets that player's streak. Leaving ends the connection.
 
-## Build the APK with GitHub Actions
+## Build the APK and AAB with GitHub Actions
 
 1. Create a GitHub repo and push this folder to `main`.
-2. Open the **Actions** tab. *Build Android APK* runs on every push (or press **Run workflow**).
+2. Open the **Actions** tab. *Build Android APK and AAB* runs on pushes to main or master, pull requests and manual runs.
 3. When it finishes, download the **RoboQuest-debug-apk** artifact, unzip it, and install `app-debug.apk` on an Android phone (allow "install unknown apps").
 
-The workflow uses Node 24 and Java 21 (required by Capacitor 9), validates the lesson content, generates the native Android project with `npx cap add android`, syncs `www/` into it and runs Gradle. An experimental, unsigned iOS simulator build is in `.github/workflows/ios.yml` (manual trigger).
+4. Download **RoboQuest-release-aab** for the unsigned release bundle. Sign it with the project's upload key before submitting it to Google Play.
+
+The workflow uses Node 24 and Java 21, validates lesson content, plays through the story in headless Chrome, generates the native Android project with `npx cap add android`, syncs `www/` into it and runs Gradle. The experimental iOS simulator build is manually triggered.
 
 ## Run it locally
 
@@ -48,5 +56,5 @@ Open `www/js/data.js`. Each lesson is a list of exercises; the schema is documen
 
 ## Next steps
 
-- **Play Store release:** create a keystore, store it and its passwords as GitHub Secrets, and add a signed `bundleRelease` job.
+- **Play Store release:** configure signing with the project's upload key.
 - **Ideas:** a free-build maze editor, more units (PID, ROS, LoRa), cloud sync, leaderboards.
